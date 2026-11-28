@@ -1,0 +1,153 @@
+namespace day10;
+
+import std;
+import os;
+import math;
+import dictionary;
+
+// fn all_combs(n, buttons) {
+//     var o: i32[2][>..] = [];
+//     o.push_n([0 as i32, 0], 1 << buttons.len);
+//     for &p, i in o {
+//         var j = i;
+//         for b in buttons {
+//             if j == 0 { break; }
+//             if j & 1 == 1 {
+//                 p[1] ^= b;
+//                 p[0]++;
+//             }
+//             j >>= 1;
+//         }
+//     }
+//     return o
+// }
+
+fn all_combs(buttons) {
+    var o: i32[2][>..] = [];
+    o.push_n([0 as i32, 0], 1 << buttons.len);
+
+    for b, k in buttons {
+        let n = 1 << k;
+        for p, j in o[..n] {
+            o[n + j] = [
+                p[0] + 1,
+                p[1] ^ (b as i32),
+            ];
+        }
+    }
+    return o
+}
+
+struct Index {
+    button:   u16[]&,
+    target_a: u16,
+    target_b: i32[]&,
+    pre_calc: i32[2][]&,
+}
+
+fn solve_b(i: Index) {
+    var ht = dictionary<const u8[:], i64> {};
+    var q: i32[>..<] = [];
+    var qc = i.target_b.copy();
+    let l = qc.len;
+    let q0 = qc.map() { x => 0 };
+    ht.insert(q0.bytes_of(), 0);
+    recursive fn solve(qc: i32[:]) -> i64, bool {
+        guard (qc.any() { x => x != 0 }) else {
+            return 0, true;
+        };
+        var parity: i32 = 0;
+        for v, k in qc {
+            parity |= (v & 1) << k;
+        }
+        let o = ht.get(qc.bytes_of());
+        guard (o == null) else {
+            assert(o);
+            return o, o != -1;
+        };
+        var o = -1;
+        q.append(qc);
+        for p, j in i.pre_calc {
+            if p[1] != parity { continue; }
+            var k = j;
+            for b in i.button {
+                guard k > 0 else { break; };
+                if k & 1 == 1 {
+                    var c = b;
+                    for &q in qc {
+                        guard c > 0 else { break; };
+                        if c & 1 == 1 {
+                            q--;
+                        }
+                        c >>= 1;
+                    }
+                }
+                k >>= 1;
+            }
+            if (qc.any() { x => x < 0 || x & 1 == 1 }) {
+                qc.copy_into(q[^l..]);
+                continue;
+            }
+            for &q in qc {
+                q /= 2;
+            }
+            let o0, t = solve(qc);
+            if t {
+                let o1 = o0 * 2 + p[0];
+                if o == -1 || o1 < o {
+                    o = o1;
+                }
+            }
+            qc.copy_into(q[^l..]);
+        }
+        q.pop_n(l);
+        ht.insert(qc.bytes_of(), o);
+        return o, o != -1; 
+    }
+    return solve(qc);
+}
+
+fn run() {
+    var s: u8[>..] = [];
+    read_file("day10/input", s);
+    var target_bs: i32[][>..]    = [];
+    var buttons:   u16[][>..]    = [];
+    var pre_calcs: i32[2][][>..] = [];
+    var index:     Index[>..]    = [];
+    for l in s.trim().split('\n') {
+        let w = l.words();
+        let b = target_bs.push(
+            w
+            .last()[1..w.last().len - 1]
+            .split(',')
+            .map() { x => x.parse_int() as i32 },
+        );
+        let x = buttons.push(w[1..w.len - 1].map() { b => {
+            b[1..b.len - 1].split(',').fold(0 as u16) { acc, x => {
+                acc | (1 << x.parse_int()) as u16
+            } }
+        } });
+        var o: u16 = 0;
+        for c, n in w[0][1..w[0].len - 1] {
+            if c == '#' {
+                o |= 1 << n;
+            }
+        }
+        let p = pre_calcs.push(all_combs(x));
+        index.push(Index {
+            button:   x,
+            target_a: o,
+            target_b: b,
+            pre_calc: p,
+        });
+    };
+    assert(buttons.len == pre_calcs.len && buttons.len == target_bs.len);
+    print("day10a: ", index.map() { i => {
+        i.pre_calc.fold(-1) { acc, p => {
+            if p[1] == i.target_a as i32 && (acc == -1 || p[0] < acc) {
+                p[0]
+            } else { acc }
+        } }
+    } }.sum());
+    print("day10b: ", index.map() { i => solve_b(i) }.sum());
+}
