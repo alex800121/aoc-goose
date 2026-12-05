@@ -1,0 +1,15 @@
+import day1.main;
+import day2.main;
+import day3.main;
+import day4.main;
+
+import std;
+import parser from "../lib/parser";
+import mylib from "../lib/mylib";
+
+fn main() {
+  day1::run();
+  day2::run();
+  day3::run();
+  day4::run();
+}
