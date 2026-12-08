@@ -38,6 +38,6 @@ fn run() {
         sum_a += solve(i);
     }
     let sum_b = solve(input2);
-    print(sum_a);
-    print(sum_b);
+    print("day4a: ", sum_a);
+    print("day4b: ", sum_b);
 }

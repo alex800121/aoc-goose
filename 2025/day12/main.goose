@@ -19,7 +19,8 @@ fn run() {
     var s: u8[>..] = [];
     read_file("day12/input", s);
     let regions = parse_input(s);
-    print("day12: ", regions.filter() {r => 
+    print("day12a: ", regions.filter() {r => 
       (r[0] / 3) * (r[1] / 3) >= r[2]
     }.len);
+    print("day12b: Merry Christmas!!!");
 }
