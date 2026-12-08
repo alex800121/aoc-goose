@@ -5,6 +5,7 @@ import day4.main;
 import day5.main;
 import day6.main;
 import day7.main;
+import day8.main;
 
 import std;
 import parser from "../lib/parser";
@@ -18,4 +19,5 @@ fn main() {
   day5::run();
   day6::run();
   day7::run();
+  day8::run();
 }
