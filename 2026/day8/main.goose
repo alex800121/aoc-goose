@@ -4,25 +4,23 @@ import os;
 import math;
 import mylib from "../../lib/mylib";
 
-recursive fn find_pass(n0: i64, seed: u8[:]) -> u8 {
-    if n0 < seed.len {
-        return seed[n0];
+fn find_pass(n0: i64, seed: u8[:]) -> u8 {
+    var x = n0;
+    while x >= seed.len {
+        let n = x - seed.len;
+        let m = mylib::bin_search(0, (n as f64).sqrt() as i64 * 4) { x => {
+            x * (x + 1) <= n * 2
+        } };
+        let i = (m * (m + 1)) / 2;
+        let j = m * 2;
+        x = j - (n - i);
     }
-    let n = n0 - seed.len;
-    let m = mylib::bin_search(0, (n as f64).sqrt() as i64 * 4) { x => {
-        x * (x + 1) <= n * 2
-    } };
-    let i = (m * (m + 1)) / 2;
-    let j = m * 2;
-    let o = j - (n - i);
-    // print(m, " ", i, " ", j, " ", o);
-    return find_pass(o, seed);
+    return seed[x];
 }
 
 fn run() {
     var input: u8[>..] = [];
     let ok = read_file("day8/input", input);
-    // let ok = read_file("day8/test", input);
     let l = input.trim().words();
     let seed = l[1];
     var start = l[4].parse_int();
